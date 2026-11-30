@@ -1,0 +1,61 @@
+import type { ArticleContentBlock } from "./App";
+
+const portrait = new URL("../images/speedpainting/portrait.png", import.meta.url).href;
+const lineStudy = new URL("../images/speedpainting/line-study.png", import.meta.url).href;
+const sketch = new URL("../images/speedpainting/process-sketch.png", import.meta.url).href;
+const colour = new URL("../images/speedpainting/process-colour.png", import.meta.url).href;
+const finished = new URL("../images/speedpainting/process-finished.png", import.meta.url).href;
+
+export const speedpaintingContent: ArticleContentBlock[] = [
+    "A blank canvas becomes a face. Broad patches of colour turn into light, skin and hair. Hours pass in a few minutes. The appeal of a speedpainting video is simple: we get to watch an image become recognisable. What has changed is how that journey is made—from recording an artist at work to generating a possible painting process from a finished image.",
+    "My own examples span both approaches: Photoshop recordings published in 2013 and later experiments with Paints-UNDO. They can look similar at first glance, but they tell different kinds of stories about how an image came into being.",
+    { type: "heading", text: "The early YouTube years: the process becomes the picture" },
+    "Speedpainting originally describes painting quickly, often to explore a composition or capture an idea. A speedpainting video can mean something else: a long session played back at high speed. A three-minute film might contain several hours of work. The speed belongs to the playback, not necessarily to the artist.",
+    "In the early YouTube years, screen recording made digital painting a spectator experience. Martin Missfeldt’s retrospective traces examples to 2006 and 2007, while explicitly noting that his chronology is incomplete. It is a useful window into the emerging scene, rather than a claim about who invented the format. Familiar faces and film characters gave viewers something to recognise as the painting developed. [1]",
+    { type: "linked-paragraph", parts: ["One early example is ", { text: "Nico Di Mattia’s LOST — John Locke", href: "https://www.youtube.com/watch?v=8K_NQe57C-k" }, ", published on 24 February 2007. Its description condenses the appeal into a practical comparison: about three hours of Photoshop work become a roughly five-minute viewing experience. [2]"] },
+    "Martin Missfeldt’s Spiderman 3 video offers another example. Published on 29 April 2011, it compresses about three hours of painting into 3 minutes and 9 seconds. His description follows the transformation from a comic figure to a contemplative Spider-Man sitting in the rain. The subject supplies recognition; the developing image supplies the suspense. [3]",
+    { type: "youtube", id: "Y4yzyRuQZHY", title: "Spiderman 3 — Speedpainting", caption: "Martin Missfeldt · 2011 · 3:09. A recorded digital painting session, accelerated for viewing." },
+    { type: "heading", text: "My own recordings: Photoshop, a tablet and several hours" },
+    "In April 2013, I published GTA 5: Speedpainting on my chrisgermany87 YouTube channel. The description records the tools and time: Photoshop, a Genius MousePen and about eight hours of work. The finished video runs for 8 minutes and 22 seconds. Even the apology for a demo-version watermark is a small reminder that making these videos involved two jobs: painting the image and getting the recording into a watchable form. [4]",
+    { type: "youtube", id: "W6jUzYH0IwQ", title: "GTA 5: Speedpainting", caption: "My Photoshop recording · 6 April 2013 · 8:22. Approximately eight hours of painting with a Genius MousePen." },
+    "Later that year, I uploaded “Für Elise” from Beethoven Speedpainting. Published on 17 July 2013, it brings about six hours of Photoshop work into a 2-minute-55-second video. Placed alongside GTA 5, it shows how differently a long session can be paced for an audience. Neither running time tells you how quickly the painting was actually made. [5]",
+    { type: "youtube", id: "CpHd8ooKY7g", title: "“Für Elise” from Beethoven Speedpainting", caption: "My Photoshop recording · 17 July 2013 · 2:55. Approximately six hours of painting." },
+    "Looking back at these recordings, the useful comparison is between working time and viewing time. For a viewer, a face may resolve almost instantly; for the person painting, getting there requires decisions that the accelerated version makes easy to overlook. A time-lapse can reveal the order of those decisions, but slowing down or pausing is often necessary to understand them.",
+    { type: "heading", text: "From screen capture to built-in replay" },
+    "Painting software has since made sharing the process more convenient. Procreate, for example, records a time-lapse by default on a new canvas and can export either the full replay or a 30-second version. Recording can also be paused. That reduces the need to manage a separate screen recorder and edit a long capture afterwards. [6]",
+    "Short clips and vertical reels give the same material another rhythm: an early hint of the subject, a few decisive changes and the finished image. Editing shapes what the audience sees, but the underlying sequence still comes from work that took place. Automating the recording is different from generating the steps themselves.",
+    { type: "heading", text: "Paints-UNDO: begin with the finished image" },
+    "Paints-UNDO, released as a research project in 2024, reverses the starting point. Give it a finished image and it generates plausible earlier drawing states, as though someone were repeatedly pressing Undo. It does not retrieve the original artist’s brush strokes or recover a hidden Photoshop history. Many different processes could lead to a similar result. [7]",
+    "The project combines two models. A single-frame model proposes earlier canvas states, controlled by an “operation step”. A multi-frame model generates transitions between pairs of states. Put those stages in drawing order and a painting appears to emerge from a sparse beginning. The operation step is a conditioning value—not a verified count of the strokes used to make the source image. [7]",
+    { type: "heading", text: "Inside my Paints-UNDO experiments" },
+    "My local project includes batch workflows as well as the original interactive interface. One batch script processes a folder of images, generates two variants with different seeds, saves the intermediate frames and exports a video for each variant. This makes it possible to compare alternative routes through the same image, rather than accepting the first sequence produced.",
+    "The saved frames below come from one run in my 2025 archive. They are arranged here from the generated sketch through a flatter colour stage to the finished input image. Notice that the drawing changes between stages: this is a model proposing a route to the result, not a faithful replay of someone’s hand.",
+    { type: "image-grid", images: [
+        { src: sketch, alt: "Generated line sketch of a brown-haired illustrated character", caption: "Generated earlier state: the outline and facial features." },
+        { src: colour, alt: "The same illustrated character with flat colours and simplified shading", caption: "Generated intermediate state: colour blocks and simplified shading." }
+    ] },
+    { type: "image", src: finished, alt: "Finished input illustration of a brown-haired character in red clothing", caption: "Finished input image for this sequence. The earlier states were generated from it, not recorded while it was painted.", compact: true },
+    "These two clips are existing exports from my local Paints-UNDO results. Each contains 105 frames at four frames per second, giving a running time of about 26 seconds. The modest resolution and stepped motion make them useful process experiments: watch how facial features, hair and background develop, and where the model changes its interpretation.",
+    { type: "video", src: new URL("../videos/speedpainting/portrait.mp4", import.meta.url).href, poster: portrait, label: "Paints-UNDO experiment: a colour portrait · 26 seconds. AI-generated process, not a recording of manual painting." },
+    { type: "video", src: new URL("../videos/speedpainting/line-study.mp4", import.meta.url).href, poster: lineStudy, label: "Paints-UNDO experiment: a monochrome portrait · 26 seconds. AI-generated process, not a recording of manual drawing." },
+    { type: "heading", text: "More examples on Digital Speedpainter" },
+    { type: "linked-paragraph", parts: ["My ", { text: "@digitalspeedpainter", href: "https://www.instagram.com/digitalspeedpainter/" }, " account brings together digital artwork and speedpainting clips. The reels below offer two starting points; Instagram may ask you to sign in to play them."] },
+    { type: "instagram-reels", reels: [
+        { id: "DHVQCLksUpj", username: "digitalspeedpainter", title: "Digital Speedpainter — reel example one", after: ". From my Instagram collection." },
+        { id: "DHL4Hv2oqRH", username: "digitalspeedpainter", title: "Digital Speedpainter — reel example two", after: ". Explore more on the profile." }
+    ] },
+    { type: "linked-paragraph", parts: ["You can also explore the other accounts linked on this site: ", { text: "@ck_4rt", href: "https://www.instagram.com/ck_4rt/" }, ", ", { text: "@didri.art", href: "https://www.instagram.com/didri.art/" }, " and ", { text: "@personalensai", href: "https://www.instagram.com/personalensai/" }, "."] },
+    { type: "heading", text: "What the next step changes" },
+    "The 2025 PaintsAlter research extends this direction to generating possible past, future and intermediate painting states. The interesting possibility is to explore different continuations of a drawing and use them as material for further decisions. This is a separate research development; the local examples above were made with Paints-UNDO. [8]",
+    "For me, the thread connecting these approaches is the pleasure of watching an image take shape. My 2013 videos preserve a route I actually took. Paints-UNDO lets me explore routes that a model imagines. Both can make engaging films, provided the viewer knows which kind of process they are watching. As the tools evolve, that distinction becomes part of telling the story well.",
+    { type: "references", entries: [
+        { author: "Missfeldt, M.", year: "n.d.", title: "Speedpainting — digital painting, tutorial and historical overview", publication: "Artist’s website; historical list dated 9 September 2008", href: "https://www.martin-missfeldt.de/speedpainting.php" },
+        { author: "Di Mattia, N.", year: "2007", title: "LOST — John Locke — Speed Painting", publication: "YouTube, 24 February", href: "https://www.youtube.com/watch?v=8K_NQe57C-k" },
+        { author: "Missfeldt, M.", year: "2011", title: "Spiderman 3 — Speedpainting", publication: "YouTube, 29 April", href: "https://www.youtube.com/watch?v=Y4yzyRuQZHY" },
+        { author: "Kiefer, C. / chrisgermany87", year: "2013", title: "GTA 5: Speedpainting", publication: "YouTube, 6 April; production details from the original description", href: "https://www.youtube.com/watch?v=W6jUzYH0IwQ" },
+        { author: "Kiefer, C. / chrisgermany87", year: "2013", title: "“Für Elise” from Beethoven Speedpainting", publication: "YouTube, 17 July; production details from the original description", href: "https://www.youtube.com/watch?v=CpHd8ooKY7g" },
+        { author: "Procreate", year: "n.d.", title: "Video: Time-lapse recording, replay and export", publication: "Procreate Handbook", href: "https://help.procreate.com/procreate/handbook/actions/actions-video" },
+        { author: "Paints-Undo Team", year: "2024", title: "Paints-UNDO: A Base Model of Drawing Behaviors in Digital Paintings", publication: "Official GitHub repository and model documentation", href: "https://github.com/lllyasviel/Paints-UNDO" },
+        { author: "Zhang, L., Yan, C., Guo, Y., Xing, J., & Agrawala, M.", year: "2025", title: "Generating Past and Future in Digital Painting Processes", publication: "ACM Transactions on Graphics, 44(4), Article 127 (SIGGRAPH 2025)", href: "https://doi.org/10.1145/3731160" }
+    ] }
+];

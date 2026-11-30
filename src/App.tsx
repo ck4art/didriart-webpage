@@ -1,4 +1,6 @@
 import { InstagramReel, type Reel } from "./instagram-reel";
+import { YouTubeVideo } from "./youtube-video";
+import { speedpaintingContent } from "./speedpainting-article";
 import { droneContent, droneCover } from "./drone-article";
 import { diffusionContent } from "./diffusion-article";
 import { paidStories, SubscriptionOffer } from "./magazine";
@@ -53,7 +55,7 @@ const chongqingLocalsImage = chinaImage("locals1chongqing1");
 const chongqingPanoramaVideo = new URL("../images/China-Reise/ChongQingPanorma.mp4", import.meta.url).href;
 
 const portfolioCards = [
-    { title: "Speedpainting Videos", subtitle: "Capture the drawing process", image: speedpaintingImage, route: "/speedpainting" },
+    { title: "Speedpainting Videos", subtitle: "From recorded brushwork to AI-generated processes", image: speedpaintingImage, route: "/speedpainting" },
     { title: "AI Art", subtitle: "Images & Videos", image: aiArtImage, route: "/ai-art" },
     { title: "Drone Videos", subtitle: "Art of the landscape", image: droneCover, route: "/drone-videos" }
 ];
@@ -61,6 +63,7 @@ const portfolioCards = [
 type BlogPost = { title: string; category: string; image: string; route: string; meta?: string };
 
 const blogPosts = (language: Language): BlogPost[] => [
+    { title: "Speedpainting Videos", category: "From YouTube to Paints-UNDO", image: speedpaintingImage, route: "/speedpainting", meta: "November 30, 2026" },
     ...paidStories.map(story => ({
         title: story[language].title,
         category: story[language].category,
@@ -540,6 +543,7 @@ function VideoBlock({ src, label, poster }: { src: string; label: string; poster
 }
 
 export type ArticleContentBlock =
+    | { type: "youtube"; id: string; title: string; caption: string }
     | { type: "instagram-reels"; reels: Reel[] }
     | { type: "linked-paragraph"; parts: Array<string | { text: string; href: string }> }
     | { type: "references"; entries: Array<{ author: string; year: string; title: string; publication: string; href: string }> }
@@ -762,6 +766,10 @@ function TextArticlePage({
                             );
                         }
 
+                        if (block.type === "youtube") {
+                            return <YouTubeVideo key={block.id} id={block.id} title={block.title} caption={block.caption} />;
+                        }
+
                         if (block.type === "heading") {
                             return <h2 key={`heading-${index}`}>{block.text}</h2>;
                         }
@@ -845,17 +853,9 @@ function SpeedpaintingPage({
     setIsDarkMode: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
     return (
-        <Layout language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode}>
-            <ArticleHero title="Speedpainting Videos" image={speedpaintingImage} dateLabel="March 2026" />
-            <section className="content-section">
-                <div className="container article-container">
-                    <p>These speedpainting clips focus on the movement from rough composition to finished image. Instead of presenting only the final artwork, the videos make the sequence of decisions visible: blocking shapes, shifting color balance, refining anatomy, and deciding when to stop.</p>
-                    <p>I use these pieces both as finished works and as process documents. They record hesitation, correction, and rhythm. That makes them useful for viewers who enjoy the image itself and for anyone interested in the mechanics of digital painting.</p>
-                    <VideoBlock src={doctorVideo} label="A compact study showing the evolution from sketch to a more resolved painted figure." />
-                    <VideoBlock src={droneVideo} label="A second time-based study with a faster transition between broad strokes and detail work." />
-                </div>
-            </section>
-        </Layout>
+        <TextArticlePage title="Speedpainting Videos" image={speedpaintingImage} dateLabel="November 30, 2026"
+            paragraphs={[]} content={speedpaintingContent} next={{ label: "Beyond Average Taste", route: "/beyond-average-taste" }}
+            language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
     );
 }
 

@@ -192,6 +192,12 @@ button { font: inherit; }
 }
 .article-container { max-width: 860px; }
 .article-container.wide { max-width: 1080px; }
+.youtube-player { aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; background: #10191f; }
+.youtube-player a { width: 100%; height: 100%; display: block; position: relative; color: white; }
+.youtube-player img { width: 100%; height: 100%; object-fit: contain; opacity: .8; }
+.youtube-player span { position: absolute; inset: auto 1rem 1rem; padding: .8rem 1rem; background: rgba(0,0,0,.8); border-radius: 6px; font-size: 1rem; }
+.youtube-player a:focus-visible { outline: 3px solid #f0d599; outline-offset: -5px; }
+.youtube-video figcaption a { color: inherit; text-decoration: underline; text-underline-offset: .18em; }
 .article-container > h2 { margin-top: 2.75rem; margin-bottom: 1.1rem; font-size: clamp(1.35rem, 3vw, 1.8rem); line-height: 1.35; }
 .article-references { margin-top: 3rem; padding-top: 1.75rem; border-top: 1px solid currentColor; }
 .article-references h2 { font-size: 1.3rem; margin-bottom: 1.25rem; }

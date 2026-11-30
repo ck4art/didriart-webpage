@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 
-export type Reel = { id: string; title: string; after: string };
+export type Reel = { id: string; title: string; after: string; username?: string };
 const instagramOrigin = "https://www.instagram.com";
 
 export function InstagramReel({ reel }: { reel: Reel }) {
@@ -30,7 +30,7 @@ export function InstagramReel({ reel }: { reel: Reel }) {
                 loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen
                 referrerPolicy="strict-origin-when-cross-origin" style={{ height }} />
             <figcaption>
-                <a href={`${instagramOrigin}/ck_4rt/reel/${reel.id}/`} target="_blank" rel="noreferrer">{reel.title}</a>{reel.after}
+                <a href={`${instagramOrigin}/${reel.username ?? "ck_4rt"}/reel/${reel.id}/`} target="_blank" rel="noreferrer">{reel.title}</a>{reel.after}
             </figcaption>
         </figure>
     );
