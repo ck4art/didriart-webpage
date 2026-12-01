@@ -392,3 +392,12 @@ button { font: inherit; }
   .uniform-card-image { height: 250px; }
   .article-image-grid { grid-template-columns: 1fr; }
 }
+
+.speedpainting-hero { background: #15292d; }
+.speedpainting-hero .article-hero-image { left: auto; right: 0; width: 65%; object-position: center 30%; }
+.speedpainting-hero .article-hero-overlay { background: linear-gradient(90deg, #15292d 15%, rgba(21, 41, 45, .88) 35%, rgba(21, 41, 45, .05) 80%), linear-gradient(0deg, rgba(10, 17, 22, .7), transparent 60%); }
+.speedpainting-hero .article-hero-copy h1 { max-width: 650px; }
+@media (max-width: 640px) {
+  .speedpainting-hero .article-hero-image { width: 100%; object-position: center 28%; }
+  .speedpainting-hero .article-hero-overlay { background: linear-gradient(0deg, rgba(10, 17, 22, .9), rgba(10, 17, 22, .05) 85%); }
+}

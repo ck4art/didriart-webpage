@@ -12,7 +12,7 @@ import { Footerdemo } from "../components/ui/footer-section";
 import { ImageAutoSlider } from "../components/ui/image-auto-slider";
 
 const heroVideo = new URL("../videos/DiscDiffReverse.mp4", import.meta.url).href;
-const speedpaintingImage = new URL("../images/portfolio/didriart_c3.webp", import.meta.url).href;
+const speedpaintingImage = new URL("../images/speedpainting/hero-paints-undo.png", import.meta.url).href;
 const aiArtImage = new URL("../images/portfolio/AI art.png", import.meta.url).href;
 const travelImage = new URL("../images/news/chinapage.jpg", import.meta.url).href;
 const diffusionImage = new URL("../images/news/profilepic-small.png.png", import.meta.url).href;
@@ -520,9 +520,9 @@ function HomePage({
     );
 }
 
-function ArticleHero({ title, image, dateLabel }: { title: string; image: string; dateLabel?: string }) {
+function ArticleHero({ title, image, dateLabel, className = "" }: { title: string; image: string; dateLabel?: string; className?: string }) {
     return (
-        <section className="article-hero">
+        <section className={`article-hero ${className}`}>
             <img src={image} alt={title} className="article-hero-image" />
             <div className="article-hero-overlay" />
             <div className="article-hero-copy container">
@@ -703,6 +703,7 @@ const chinaTravelPart3Content: ArticleContentBlock[] = [
 function TextArticlePage({
     title,
     image,
+    heroClassName,
     dateLabel,
     paragraphs,
     subscriptionSlug,
@@ -715,6 +716,7 @@ function TextArticlePage({
 }: {
     title: string;
     image: string;
+    heroClassName?: string;
     dateLabel?: string;
     paragraphs: string[];
     subscriptionSlug?: string;
@@ -743,7 +745,7 @@ function TextArticlePage({
 
     return (
         <Layout language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode}>
-            <ArticleHero title={title} image={image} dateLabel={dateLabel} />
+            <ArticleHero title={title} image={image} dateLabel={dateLabel} className={heroClassName} />
             <section className="content-section">
                 <div className="container article-container">
                     {(content ?? paragraphs).map((block, index) => {
@@ -853,7 +855,7 @@ function SpeedpaintingPage({
     setIsDarkMode: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
     return (
-        <TextArticlePage title="Speedpainting Videos" image={speedpaintingImage} dateLabel="March 4, 2025 · Updated December 1, 2026"
+        <TextArticlePage title="Speedpainting Videos" image={speedpaintingImage} heroClassName="speedpainting-hero" dateLabel="March 4, 2025 · Updated December 1, 2026"
             paragraphs={[]} content={speedpaintingContent} next={{ label: "Beyond Average Taste", route: "/beyond-average-taste" }}
             language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
     );
