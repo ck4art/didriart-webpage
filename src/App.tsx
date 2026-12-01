@@ -63,7 +63,7 @@ const portfolioCards = [
 type BlogPost = { title: string; category: string; image: string; route: string; meta?: string };
 
 const blogPosts = (language: Language): BlogPost[] => [
-    { title: "Speedpainting Videos", category: "From YouTube to Paints-UNDO", image: speedpaintingImage, route: "/speedpainting", meta: "November 30, 2026" },
+    { title: "Speedpainting Videos", category: "From YouTube to Paints-UNDO", image: speedpaintingImage, route: "/speedpainting", meta: "March 4, 2025" },
     ...paidStories.map(story => ({
         title: story[language].title,
         category: story[language].category,
@@ -853,7 +853,7 @@ function SpeedpaintingPage({
     setIsDarkMode: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
     return (
-        <TextArticlePage title="Speedpainting Videos" image={speedpaintingImage} dateLabel="November 30, 2026"
+        <TextArticlePage title="Speedpainting Videos" image={speedpaintingImage} dateLabel="March 4, 2025 · Updated December 1, 2026"
             paragraphs={[]} content={speedpaintingContent} next={{ label: "Beyond Average Taste", route: "/beyond-average-taste" }}
             language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
     );
