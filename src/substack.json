@@ -1,7 +1,8 @@
 {
   "publicationUrl": "https://didriartmagazine.substack.com",
   "postPaths": {
-    "reading-a-generated-image": "/p/reading-a-generated-image"
+    "reading-a-generated-image": "/p/reading-a-generated-image",
+    "from-prompt-to-process": "/p/from-prompt-to-process-the-ai-milestones"
   },
   "checkoutPaths": {}
 }

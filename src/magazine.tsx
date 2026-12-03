@@ -38,6 +38,31 @@ export const paidStories: Story[] = [{
             "比较两幅生成图像时，这个小实验很有用。即使画面包含提示词中的每个物体，视线依然可能落在意料之外的地方。"
         ]
     }
+}, {
+    slug: "from-prompt-to-process",
+    cover: new URL("../images/magazine/ai-milestones-cover.png", import.meta.url).href,
+    en: {
+        category: "AI milestones · Science & creative work",
+        date: "December 3, 2026",
+        title: "From Prompt to Process",
+        deck: "The AI milestones that changed creative work. An illustrated retrospective, November 2024–November 2026.",
+        preview: [
+            "Read AI newsletters for long enough and every week begins to sound like a turning point. Another model tops a leaderboard. Another demo promises to change work. The announcements accumulate faster than an explanation of what has actually become possible.",
+            "I went back through a personal newsletter archive and dated original sources to ask a narrower question: which developments changed what people could do? The resulting research atlas contains 80 selected events between 15 November 2024 and 3 November 2026. This essay follows the connections between them, with a compact timeline of the milestones most relevant to creative work, software and science.",
+            "The strongest thread is the move from a single prompt to a working process. Models increasingly combine reasoning with tools, inspect intermediate results and continue across several steps. For an artist, that can mean revising a character without rebuilding the entire image. For a developer, it can mean letting a system edit code, run a test and respond to the failure. Neither workflow makes judgment optional. Both change where judgment matters."
+        ]
+    },
+    ch: {
+        category: "AI 里程碑 · 科学与创作",
+        date: "2026年12月3日",
+        title: "从提示词到工作流程",
+        deck: "改变创作的 AI 里程碑：2024年11月至2026年11月图解回顾。英文全文。",
+        preview: [
+            "读 AI 新闻久了，几乎每周都像一个转折点：新模型登上榜首，新演示承诺改变工作。但发布消息越来越多，并不意味着我们更清楚究竟有哪些事情变得可行。",
+            "我重新梳理了个人新闻邮件档案和注明日期的原始资料，筛选出2024年11月15日至2026年11月3日的80项事件。这篇文章以精简时间线串联其中与创作、软件和科学最相关的变化。",
+            "主线是从一次提示走向连续的工作流程。模型开始结合推理与工具，检查中间结果，再决定下一步。艺术家可以修改角色而不必重做整个画面；开发者可以让系统修改代码、运行测试并处理失败。判断仍然重要，只是发挥作用的位置发生了变化。英文全文包含图解时间线、分析和参考来源。"
+        ]
+    }
 }];
 
 export function SubscriptionOffer({ slug, language }: { slug: string; language: Language }) {
