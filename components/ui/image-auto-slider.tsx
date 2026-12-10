@@ -1,31 +1,10 @@
 import React, { useMemo, useState } from "react";
 import { X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { curatedImages } from "../../src/curated-images";
 
-type SliderImage = {
-    id: string;
-    src: string;
-    title: string;
-};
-
-const imageModules = import.meta.glob("../../images/image_slider/*.{jpg,jpeg,png,webp,gif,JPG,JPEG,PNG,WEBP,GIF}", {
-    eager: true,
-    query: "?url",
-    import: "default"
-}) as Record<string, string>;
-
-const formatTitle = (path: string) => {
-    const fileName = path.split("/").pop() ?? "Slider image";
-    return fileName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
-};
-
-const images = Object.entries(imageModules)
-    .sort(([firstPath], [secondPath]) => firstPath.localeCompare(secondPath, undefined, { numeric: true }))
-    .map(([path, src]) => ({
-        id: path,
-        src,
-        title: formatTitle(path)
-    }));
+type SliderImage = (typeof curatedImages)[number];
+const images = curatedImages;
 
 function splitRows(items: SliderImage[]) {
     const top = items.filter((_, index) => index % 2 === 0);
@@ -86,17 +65,18 @@ export const ImageAutoSlider = () => {
     const [activeId, setActiveId] = useState<string | null>(null);
     const [selectedImage, setSelectedImage] = useState<SliderImage | null>(null);
     const [topImages, bottomImages] = useMemo(() => splitRows(images), []);
-    const selectedImageSlug = selectedImage?.id.toLowerCase() ?? "";
-    const selectedImageLinksToAiArt = selectedImageSlug.includes("astronaute_horse_brown");
+
 
     const closeModal = () => {
         setSelectedImage(null);
         setActiveId(null);
     };
 
-    const goToAiArt = () => {
+    const goToContent = () => {
+        if (!selectedImage) return;
+        const route = selectedImage.href;
         closeModal();
-        navigate("/ai-art");
+        navigate(route);
     };
 
     if (images.length === 0) {
@@ -247,15 +227,16 @@ export const ImageAutoSlider = () => {
                         <img
                             src={selectedImage.src}
                             alt={selectedImage.title}
-                            className="max-h-[78vh] max-w-[94vw] rounded-lg object-contain shadow-2xl"
+                            className="max-h-[68vh] max-w-[94vw] rounded-lg object-contain shadow-2xl"
                         />
-                        {selectedImageLinksToAiArt ? (
+                        <p className="max-w-2xl text-center text-sm text-white/85">{selectedImage.description}</p>
+                        {selectedImage.href ? (
                             <button
                                 type="button"
-                                onClick={goToAiArt}
+                                onClick={goToContent}
                                 className="rounded-lg border border-[#f0d599]/30 bg-[#f0d599] px-5 py-2 text-sm font-semibold text-[#13212e] shadow-lg transition-colors hover:bg-[#e5c77e]"
                             >
-                                Click here to go to content
+                                Explore the story
                             </button>
                         ) : null}
                     </div>

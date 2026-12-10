@@ -7,7 +7,7 @@ import { paidStories, SubscriptionOffer } from "./magazine";
 import { tasteContent, tasteHero } from "./beyond-average-taste";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { AiArtGallerySection } from "./ai-art-gallery";
+import { AiArtArticle } from "./ai-art-article";
 import { Footerdemo } from "../components/ui/footer-section";
 import { ImageAutoSlider } from "../components/ui/image-auto-slider";
 
@@ -56,13 +56,14 @@ const chongqingPanoramaVideo = new URL("../images/China-Reise/ChongQingPanorma.m
 
 const portfolioCards = [
     { title: "Speedpainting Videos", subtitle: "From recorded brushwork to AI-generated processes", image: speedpaintingImage, route: "/speedpainting" },
-    { title: "AI Art", subtitle: "Images & Videos", image: aiArtImage, route: "/ai-art" },
+    { title: "AI Art", subtitle: "A history of generative images, with selected studies", image: aiArtImage, route: "/ai-art" },
     { title: "Drone Videos", subtitle: "Art of the landscape", image: droneCover, route: "/drone-videos" }
 ];
 
 type BlogPost = { title: string; category: string; image: string; route: string; meta?: string };
 
 const blogPosts = (language: Language): BlogPost[] => [
+    { title: "AI Art", category: "A history of generative image generation", image: aiArtImage, route: "/ai-art", meta: "August 24, 2022 · Expanded December 10, 2026" },
     { title: "Speedpainting Videos", category: "From YouTube to Paints-UNDO", image: speedpaintingImage, route: "/speedpainting", meta: "March 4, 2025" },
     ...paidStories.map(story => ({
         title: story[language].title,
@@ -874,14 +875,14 @@ function AiArtPage({
 }) {
     return (
         <Layout language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode}>
-            <ArticleHero title="AI Art" image={aiArtImage} dateLabel="March 2026" />
+            <ArticleHero title="AI Art" image={aiArtImage} dateLabel="August 24, 2022 · Expanded December 10, 2026" />
             <section className="content-section">
                 <div className="container article-container wide">
-                    <p>The AI work on the site is less about automation than about curation and direction. Prompting, iteration, image selection, and post-processing each shape the final result. What matters is not the tool by itself, but the visual language that emerges from repeated refinement.</p>
-                    <p>These studies sit between image selection, movement, and landscape composition.</p>
-                    <AiArtGallerySection />
-                    <VideoBlock src={diffusionVideo} label="Diffusion study focused on transformation, texture, and temporal flow." />
-                    <VideoBlock src={genVideo} label="Generated sequence emphasizing motion design and composited image flow." />
+                    <AiArtArticle>
+                        <h3>Moving-image studies</h3>
+                        <VideoBlock src={diffusionVideo} label="A diffusion study from this site's video archive: transformation, texture and temporal flow." />
+                        <VideoBlock src={genVideo} label="A generated sequence from this site's archive, exploring transitions and image flow." />
+                    </AiArtArticle>
                 </div>
             </section>
         </Layout>
