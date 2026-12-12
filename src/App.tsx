@@ -1,5 +1,6 @@
 import { InstagramReel, type Reel } from "./instagram-reel";
 import { YouTubeVideo } from "./youtube-video";
+import { XPost } from "./x-post";
 import { speedpaintingContent } from "./speedpainting-article";
 import { droneContent, droneCover } from "./drone-article";
 import { diffusionContent } from "./diffusion-article";
@@ -544,6 +545,7 @@ function VideoBlock({ src, label, poster }: { src: string; label: string; poster
 }
 
 export type ArticleContentBlock =
+    | { type: "x-post"; id: string; href: string; caption: string }
     | { type: "youtube"; id: string; title: string; caption: string }
     | { type: "instagram-reels"; reels: Reel[] }
     | { type: "linked-paragraph"; parts: Array<string | { text: string; href: string }> }
@@ -771,6 +773,10 @@ function TextArticlePage({
 
                         if (block.type === "youtube") {
                             return <YouTubeVideo key={block.id} id={block.id} title={block.title} caption={block.caption} />;
+                        }
+
+                        if (block.type === "x-post") {
+                            return <XPost key={block.id} id={block.id} href={block.href} caption={block.caption} />;
                         }
 
                         if (block.type === "heading") {

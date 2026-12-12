@@ -1,0 +1,5 @@
+.x-post { width: 100%; max-width: 550px; margin: 2rem auto; }
+.x-post-widget, .x-post-widget > div { width: 100%; }
+.x-post-widget .twitter-tweet { margin: 0 auto !important; }
+.x-post-status { padding: 1rem; border: 1px solid currentColor; border-radius: 8px; }
+.x-post-status a { color: inherit; text-decoration: underline; text-underline-offset: .18em; }
