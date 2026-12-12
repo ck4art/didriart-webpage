@@ -856,7 +856,7 @@ function SpeedpaintingPage({
     setIsDarkMode: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
     return (
-        <TextArticlePage title="Speedpainting Videos" image={speedpaintingImage} heroClassName="speedpainting-hero" dateLabel="March 4, 2025 · Updated December 1, 2026"
+        <TextArticlePage title="Speedpainting Videos" image={speedpaintingImage} heroClassName="speedpainting-hero" dateLabel="March 4, 2025 · Updated December 12, 2026"
             paragraphs={[]} content={speedpaintingContent} next={{ label: "Beyond Average Taste", route: "/beyond-average-taste" }}
             language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
     );
