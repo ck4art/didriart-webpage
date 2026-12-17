@@ -50,5 +50,13 @@ export const droneContent: ArticleContentBlock[] = [
     ] },
     "For a trip abroad, check the destination’s aviation authority and the site operator before travelling. The Zhangjiajie footage documents a visit in 2024. Park access and flight permissions can change. Give people privacy when framing and publishing footage, and leave wildlife room to move undisturbed.",
     { type: "heading", text: "Keep the original take" },
-    "When you copy the card, keep an untouched original and a second copy before formatting it. Export the landscape cut and the vertical reel separately. A few notes about light, wind and the move that worked will be more useful on the next flight than a folder full of files named DJI_0001."
+    "When you copy the card, keep an untouched original and a second copy before formatting it. Export the landscape cut and the vertical reel separately. A few notes about light, wind and the move that worked will be more useful on the next flight than a folder full of files named DJI_0001.",
+    { type: "heading", text: "Schloss Lichtenstein, from wireframe to flight" },
+    "Watch the round tower as the drawing of Schloss Lichtenstein gives way to my drone footage. With GPT-6.3 Astra, I can now build a detailed 3D model from a flight like this and easily adjust the angle of the roof, the light on the stone or the moment the drawing meets the real castle. I can try a different version of the same shot without flying back to the cliff.",
+    {
+        type: "video",
+        src: new URL("../videos/schloss-lichtenstein.mp4", import.meta.url).href,
+        poster: new URL("../images/drone-fieldnotes/schloss-lichtenstein.webp", import.meta.url).href,
+        label: "Schloss Lichtenstein · 30 seconds · 3D animation and drone footage with the original soundtrack."
+    }
 ];
