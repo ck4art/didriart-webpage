@@ -1,3 +1,4 @@
+import { HeroLight, ArticleStudy, useStudy, reducedMotion } from "./studies/Studies";
 import { InstagramReel, type Reel } from "./instagram-reel";
 import { YouTubeVideo } from "./youtube-video";
 import { XPost } from "./x-post";
@@ -214,7 +215,7 @@ function AnimatedHeroWordmark({ enabled }: { enabled: boolean }) {
         measure();
         window.addEventListener("resize", measure);
         return () => window.removeEventListener("resize", measure);
-    }, []);
+    }, [enabled]);
 
     return (
         <div id="textAnimateWrapper" ref={wrapperRef} className="text-animate-wrapper">
@@ -384,7 +385,8 @@ function HomePage({
 }) {
     const copy = translations[language];
     const navigate = useNavigate();
-    const [heroMotionEnabled, setHeroMotionEnabled] = useState(true);
+    const light = useStudy("licht");
+    const [heroMotionEnabled, setHeroMotionEnabled] = useState(() => !reducedMotion());
     const heroVideoRef = useRef<HTMLVideoElement>(null);
 
     useEffect(() => {
@@ -414,27 +416,31 @@ function HomePage({
 
         video.addEventListener("loadeddata", freezeVideo, { once: true });
         return () => video.removeEventListener("loadeddata", freezeVideo);
-    }, [heroMotionEnabled]);
+    }, [heroMotionEnabled, light.active]);
 
     return (
         <Layout language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode}>
             <section className="hero-section" id="hero">
-                <video
-                    ref={heroVideoRef}
-                    className="hero-video"
-                    src={heroVideo}
-                    autoPlay={heroMotionEnabled}
-                    muted
-                    loop={heroMotionEnabled}
-                    playsInline
-                    preload="metadata"
-                />
-                <div className="hero-overlay" />
+                <HeroLight onRestart={() => setHeroMotionEnabled(true)} choice={light} playing={heroMotionEnabled} language={language} />
+                {!light.active && <>
+                    <video
+                        ref={heroVideoRef}
+                        className="hero-video"
+                        src={heroVideo}
+                        autoPlay={heroMotionEnabled}
+                        muted
+                        loop={heroMotionEnabled}
+                        playsInline
+                        preload="metadata"
+                    />
+                    <div className="hero-overlay" />
+                </>}
                 <div className="hero-motion-toggle" role="group" aria-label={copy.heroMotionLabel}>
                     <span className="hero-motion-label">{copy.heroMotionLabel}</span>
                     <button
                         type="button"
                         className={`hero-motion-button ${heroMotionEnabled ? "is-enabled" : ""}`}
+                        aria-label={copy.heroMotionLabel}
                         aria-pressed={heroMotionEnabled}
                         onClick={() => setHeroMotionEnabled((current) => !current)}
                     >
@@ -445,7 +451,7 @@ function HomePage({
                     </button>
                 </div>
                 <div className="hero-copy container">
-                    <AnimatedHeroWordmark enabled={heroMotionEnabled} />
+                    {!light.active && <AnimatedHeroWordmark enabled={heroMotionEnabled} />}
                     <p className="hero-subtitle">I&apos;m Christoph, a biomedical data scientist and artist.</p>
                 </div>
             </section>
@@ -731,6 +737,8 @@ function TextArticlePage({
     setIsDarkMode: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
     const navigate = useNavigate();
+    const { pathname } = useLocation();
+    const study = pathname === "/travel" ? "atlas" : pathname === "/diffusion" ? "muster" : null;
 
     useLayoutEffect(() => {
         scrollToPageTop();
@@ -753,6 +761,12 @@ function TextArticlePage({
                 <div className="container article-container">
                     {(content ?? paragraphs).map((block, index) => {
                         if (typeof block === "string") {
+                            if (index === 0 && study) {
+                                return <React.Fragment key={study}>
+                                    <p>{block}</p>
+                                    <ArticleStudy id={study} language={language} />
+                                </React.Fragment>;
+                            }
                             return <p key={`${block.slice(0, 40)}-${index}`}>{block}</p>;
                         }
 

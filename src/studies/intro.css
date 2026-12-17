@@ -1,0 +1,65 @@
+
+.di-intro {
+  background:radial-gradient(ellipse at 50% 48%,#112031,#070e19 48%,#03060a 90%);
+}
+.di-intro .di-canvas {
+  inset:0;
+  width:100%;
+  height:100%;
+}
+.di-intro::after {background:linear-gradient(to bottom,#02050b70,transparent 19%,transparent 79%,#02050ba8)}
+.di-intro ~ .hero-copy {
+  align-self:flex-end;
+  pointer-events:none;
+  padding-bottom:2.1rem;
+}
+.di-intro ~ .hero-copy .hero-subtitle {text-align:center;margin:auto;color:#f4f0e9;text-shadow:0 1px 5px #000}
+.di-version,.di-tune {
+  position:absolute;
+  z-index:3;
+  color:#fff;
+  display:flex;
+  align-items:center;
+  font-size:.86rem;
+  border-radius:99px;
+  background:rgba(6,12,22,.64);
+  border:1px solid #ffffff3d;
+  backdrop-filter:blur(14px);
+}
+.di-version {top:1.5rem;left:1.2rem;padding:3px;gap:2px}
+.di-version button,.di-replay {
+  display:flex;
+  align-items:center;
+  background:none;
+  border:none;
+  border-radius:99px;
+  color:inherit;
+  white-space:nowrap;
+  cursor:pointer;
+  padding:.42rem .88rem;
+  min-height:34px;
+}
+.di-version button[aria-pressed=true] {background:#f0d599;color:#142332}
+.di-version button[aria-pressed=false]:hover,.di-replay:hover {background:#ffffff20}
+.di-version ~ .hero-motion-toggle {color:#fff;z-index:3}
+.di-tune {bottom:1.5rem;right:1.2rem;padding:.1rem .85rem .1rem .15rem;gap:.45rem}
+.di-tune .di-replay {padding:.57rem}
+.di-intro .di-tune .di-slider {position:static;background:none;border:none;padding:0;transform:none;min-height:34px;backdrop-filter:none}
+@media (max-width:960px){
+  .di-version{top:1rem;left:1rem;font-size:.8rem}
+  .di-version button{padding:.32rem .62rem}
+  .di-intro ~ .hero-copy {padding-bottom:4.7rem}
+  .di-tune {bottom:1rem;right:50%;transform:translateX(50%)}
+  .di-intro .di-canvas {height:91%;top:0}
+}
+@media (max-width:560px){
+  .di-version ~ .hero-motion-toggle .hero-motion-label {display:none}
+  .di-version ~ .hero-motion-toggle {top:1rem;right:.7rem;min-height:42px}
+  .di-version {left:.7rem}
+  .di-version button {font-size:.75rem;padding:.31rem .52rem}
+  .di-intro .di-canvas {top:4%;height:83%}
+}
+@media (max-width:359px) {
+  .di-version button{font-size:.7rem;padding:.32rem .4rem}
+  .di-version ~ .hero-motion-toggle .hero-motion-button > span:last-child{display:none}
+}
