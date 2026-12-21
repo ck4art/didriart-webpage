@@ -25,7 +25,8 @@ const portraitImage = new URL("../images/people/didriart_c4_skaliert.png", impor
 const doctorVideo = new URL("../videos/doctor3.mp4", import.meta.url).href;
 const droneVideo = new URL("../videos/814dc43e870597176cad645798825c03.mp4", import.meta.url).href;
 const diffusionVideo = new URL("../videos/DiscDiffReverse.mp4", import.meta.url).href;
-const genVideo = new URL("../videos/Gen-2 64781368, Diffusion of two liq, profilepic-smallpng, M 5.mp4", import.meta.url).href;
+const goldStudy = new URL("../videos/gold-and-red-orange.mp4", import.meta.url).href;
+const goldPoster = new URL("../videos/gold-and-red-orange.webp", import.meta.url).href;
 
 const chinaImageModules = import.meta.glob("../images/China-Reise/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}", {
     eager: true,
@@ -901,7 +902,8 @@ function AiArtPage({
                     <AiArtArticle>
                         <h3>Moving-image studies</h3>
                         <VideoBlock src={diffusionVideo} label="A diffusion study from this site's video archive: transformation, texture and temporal flow." />
-                        <VideoBlock src={genVideo} label="A generated sequence from this site's archive, exploring transitions and image flow." />
+                        <p>In my first four-second Gen-2 clip, I caught a glimpse of two figures in the swirling colour. For the new film, I wanted to decide how long their hands would touch. With <a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noreferrer">GPT-6.3 Astra</a>, I can use the motion of the eight-second study above to guide a 3D particle simulation. I kept the original gold and red-orange and softened the outlines until the faces began to dissolve while the hands still held on.</p>
+                        <VideoBlock src={goldStudy} poster={goldPoster} label="Gold and Red-Orange · 24 seconds. Two figures take shape in a glass, hold hands and drift apart." />
                     </AiArtArticle>
                 </div>
             </section>
