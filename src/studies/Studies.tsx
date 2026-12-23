@@ -9,7 +9,7 @@ import "./intro.css";
 type Study = keyof typeof enabled;
 type Language = "en" | "ch";
 
-export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function useStudy(id: Study) {
   const key = id === "licht" ? "didri.intro.mode" : "didri.3d." + id;
@@ -253,7 +253,7 @@ export function ArticleStudy({ id, language }: { id: "atlas" | "muster"; languag
                 {chapter}
               </button>
             ) : (
-              <Link to={places[selection].to}>{chapter}</Link>
+              <Link to={places[selection].to + "/"}>{chapter}</Link>
             )}
           </div>
         )}

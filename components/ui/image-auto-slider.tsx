@@ -76,7 +76,7 @@ export const ImageAutoSlider = () => {
         if (!selectedImage) return;
         const route = selectedImage.href;
         closeModal();
-        navigate(route);
+        navigate(route + "/");
     };
 
     if (images.length === 0) {

@@ -125,7 +125,7 @@ export function AiArtArticle({ children }: { children?: React.ReactNode }) {
         <AiArtGallerySection />
         <p>For a reproducible comparison, I would keep the brief and generation settings explicit, inspect several seeds, record failure cases and distinguish prompt adherence from aesthetic preference. For a finished artwork, I also want to see what the creator chose to retain, change or remove. The history of generative images makes more sense when both kinds of judgement remain visible.</p>
         {children}
-        <p>Related reading: <Link to="/speedpainting">Speedpainting Videos</Link> follows the transition from recorded painting to Paints-UNDO’s imagined process. <Link to="/beyond-average-taste">Beyond Average Taste</Link> explores the difference between average preference and individual visual judgement.</p>
+        <p>Related reading: <Link to="/speedpainting/">Speedpainting Videos</Link> follows the transition from recorded painting to Paints-UNDO’s imagined process. <Link to="/beyond-average-taste/">Beyond Average Taste</Link> explores the difference between average preference and individual visual judgement.</p>
         <section className="article-references" aria-label="References">
             <h2>References and original presentation</h2>
             <p>The original slides are the source for my experiments and the examples discussed in the talk. Research papers and release announcements provide the historical and technical context; later additions are identified above.</p>

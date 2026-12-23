@@ -1,3 +1,4 @@
+import { ExternalMedia } from "./preferences";
 import { useEffect, useRef, useState } from "react";
 import "./x-post.css";
 
@@ -38,7 +39,15 @@ function loadWidgets() {
     return widgetsPromise;
 }
 
-export function XPost({ id, href, caption }: { id: string; href: string; caption: string }) {
+type PostProps = { id: string; href: string; caption: string };
+
+export function XPost(props: PostProps) {
+    return <ExternalMedia provider="X" fallback={<a href={props.href} target="_blank" rel="noreferrer">{props.caption}</a>}>
+        <Post {...props} />
+    </ExternalMedia>;
+}
+
+function Post({ id, href, caption }: PostProps) {
     const container = useRef<HTMLDivElement>(null);
     const [status, setStatus] = useState<"loading" | "ready" | "unavailable">("loading");
 

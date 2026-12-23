@@ -3,12 +3,10 @@
 import * as React from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Instagram, Linkedin, Moon, Send, Sun, Youtube } from "lucide-react";
+import { Instagram, Linkedin, Moon, Sun, Youtube } from "lucide-react";
 
 function Footerdemo({
     isDarkMode,
@@ -31,85 +29,27 @@ function Footerdemo({
 
     return (
         <footer
-            id="contact"
+            id="site-footer" lang="en"
             className="relative border-t bg-background text-foreground transition-colors duration-300"
         >
             <div className="mx-auto max-w-6xl px-4 py-12 md:px-6 lg:px-8">
                 <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
                     <div className="relative">
-                        <h2 className="mb-4 text-3xl font-bold tracking-tight">Stay Connected</h2>
-                        <p className="mb-6 text-muted-foreground">
-                            Join the didri.art newsletter for new portfolio work, essays, travel writing, and AI art updates.
-                        </p>
-                        <div
-                            id="error-message"
-                            className="sib-form-message-panel mb-3 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-900"
-                        >
-                            <div className="sib-form-message-panel__text sib-form-message-panel__text--center">
-                                <span className="sib-form-message-panel__inner-text">
-                                    We were unable to save your registration. Please try again.
-                                </span>
-                            </div>
-                        </div>
-                        <div
-                            id="success-message"
-                            className="sib-form-message-panel mb-3 rounded border border-green-300 bg-green-50 p-3 text-sm text-green-900"
-                        >
-                            <div className="sib-form-message-panel__text sib-form-message-panel__text--center">
-                                <span className="sib-form-message-panel__inner-text">
-                                    Your registration was successful. Please check your inbox for the confirmation email.
-                                </span>
-                            </div>
-                        </div>
-                        <form
-                            id="sib-form"
-                            method="POST"
-                            action="https://9a284304.sibforms.com/serve/MUIFALkAhubCMUAkpX-JA0XyHsxlo-w6pkuCJlVRVCPHYKfcxLc31znG2Ac2NjqRvcp5AOLmiFs580D3CTaxioXc_AO54nRtvIAspyOqnOmS4BIFUQWuUbDD72n-bjaIAUUx0GkG-P_ca8OqxnQwLuOr6FxUmo0cRfQ9OFIkVg48DWrdvnAYKMNiWTThpVSvpmeTXo5pz9rXMHm7Kg=="
-                            data-type="subscription"
-                            className="space-y-3"
-                        >
-                            <div className="relative">
-                                <label htmlFor="EMAIL" className="sr-only">Email address</label>
-                                <Input
-                                    id="EMAIL"
-                                    name="EMAIL"
-                                    type="email"
-                                    placeholder="Enter your email"
-                                    autoComplete="email"
-                                    className="pr-12 backdrop-blur-sm"
-                                    data-required="true"
-                                    required
-                                />
-                                <Button
-                                    type="submit"
-                                    size="icon"
-                                    className="absolute right-1 top-1 h-8 w-8 rounded-full border border-[#13212e]/10 bg-[#f0d599] text-[#13212e] shadow-sm transition-transform hover:scale-105 hover:bg-[#e5c77e] dark:border-[#f0d599]/20 dark:bg-[#f0d599] dark:text-[#13212e] dark:hover:bg-[#e5c77e]"
-                                    form="sib-form"
-                                >
-                                    <Send className="h-4 w-4" />
-                                    <span className="sr-only">Subscribe</span>
-                                </Button>
-                            </div>
-                            <label className="entry__error entry__error--primary text-sm text-red-800" />
-                            <label htmlFor="MESSAGE" className="sr-only">Optional message or collaboration idea</label>
-                            <Textarea
-                                id="MESSAGE"
-                                name="MESSAGE"
-                                className="min-h-24 resize-none"
-                                placeholder="Optional message or collaboration idea"
-                            />
-                            <input
-                                type="text"
-                                name="email_address_check"
-                                defaultValue=""
-                                className="input--hidden"
-                                tabIndex={-1}
-                                autoComplete="off"
-                                style={{ display: "none" }}
-                            />
-                            <input type="hidden" name="locale" value="de" />
+                        <h2 className="mb-4 text-3xl font-bold tracking-tight">Free newsletter</h2>
+                        <p>New work, essays and travel notes by email. Unsubscribe at any time.</p>
+                        <form id="sib-form" aria-label="Free newsletter" method="post" action="https://9a284304.sibforms.com/serve/MUIFALkAhubCMUAkpX-JA0XyHsxlo-w6pkuCJlVRVCPHYKfcxLc31znG2Ac2NjqRvcp5AOLmiFs580D3CTaxioXc_AO54nRtvIAspyOqnOmS4BIFUQWuUbDD72n-bjaIAUUx0GkG-P_ca8OqxnQwLuOr6FxUmo0cRfQ9OFIkVg48DWrdvnAYKMNiWTThpVSvpmeTXo5pz9rXMHm7Kg==" className="footer-form">
+                            <label htmlFor="EMAIL">Email address</label>
+                            <input id="EMAIL" name="EMAIL" type="email" autoComplete="email" required />
+                            <input type="text" name="email_address_check" defaultValue="" tabIndex={-1} autoComplete="off" hidden />
+                            <input type="hidden" name="locale" value="en" />
+                            {/* Brevo requires MESSAGE. Only send the explicit subscription choice. */}
+                            <label className="newsletter-choice">
+                                <input type="checkbox" required name="MESSAGE" value="I would like to receive the free didri.art newsletter." />
+                                <span>I agree to receive the free newsletter via Brevo.</span>
+                            </label>
+                            <small><Link to="/privacy/">Privacy policy</Link></small>
+                            <button type="submit" className="site-action">Subscribe for free</button>
                         </form>
-                        <div className="absolute -right-4 top-0 h-24 w-24 rounded-full bg-primary/10 blur-2xl" />
                     </div>
                     <div>
                         <h3 className="mb-4 text-lg font-semibold">Quick Links</h3>
@@ -118,17 +58,26 @@ function Footerdemo({
                             <button type="button" onClick={() => goToSection("about")} className="block bg-transparent p-0 text-left transition-colors hover:text-primary">About</button>
                             <button type="button" onClick={() => goToSection("portfolio")} className="block bg-transparent p-0 text-left transition-colors hover:text-primary">Portfolio</button>
                             <button type="button" onClick={() => goToSection("news")} className="block bg-transparent p-0 text-left transition-colors hover:text-primary">Blog Posts</button>
-                            <Link to="/ai-art" className="block transition-colors hover:text-primary">AI Art Gallery</Link>
+                            <Link to="/gallery/ai-art/" className="block transition-colors hover:text-primary">AI Art Gallery</Link>
                         </nav>
                     </div>
-                    <div>
+                    <div id="contact">
                         <h3 className="mb-4 text-lg font-semibold">Contact me</h3>
                         <address className="space-y-2 text-sm not-italic text-muted-foreground">
                             <p>Freiburg, Germany</p>
-                            <p>Artist portfolio, essays, speedpainting, and AI image work.</p>
-                            <p>Email: ck@didriart.com</p>
-                            <p>Instagram: @ck_4rt</p>
+                            <a href="mailto:ck@didriart.com">ck@didriart.com</a>
                         </address>
+                        <form className="footer-form" method="post" action="mailto:ck@didriart.com" encType="text/plain" aria-label="Contact Christoph" onSubmit={event => {
+                            event.preventDefault();
+                            const data = new FormData(event.currentTarget);
+                            const body = encodeURIComponent(String(data.get("message")).trim());
+                            window.location.href = "mailto:ck@didriart.com?subject=didri.art%20enquiry&body=" + body;
+                        }}>
+                            <label htmlFor="contact-message">Your project or question</label>
+                            <textarea id="contact-message" name="message" rows={3} maxLength={800} required />
+                            <button type="submit" className="site-action">Open email draft</button>
+                            <small>Review and send in your email app, or write to the address above.</small>
+                        </form>
                     </div>
                     <div className="relative">
                         <h3 className="mb-4 text-lg font-semibold">Follow me</h3>
@@ -155,14 +104,14 @@ function Footerdemo({
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                 <Button variant="outline" size="icon" className="rounded-full" asChild>
-                                                    <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer">
+                                                    <a href="https://www.linkedin.com/in/christophkiefer/" target="_blank" rel="noreferrer">
                                                         <Linkedin className="h-4 w-4" />
-                                                        <span className="sr-only">Private LinkedIn</span>
+                                                        <span className="sr-only">Christoph Kiefer on LinkedIn</span>
                                                     </a>
                                                 </Button>
                                             </TooltipTrigger>
                                             <TooltipContent>
-                                                <p>Private LinkedIn</p>
+                                                <p>Christoph Kiefer on LinkedIn</p>
                                             </TooltipContent>
                                         </Tooltip>
                                     </TooltipProvider>
@@ -268,10 +217,11 @@ function Footerdemo({
                     <p className="text-sm text-muted-foreground">
                         © 2026 didri.art. All rights reserved.
                     </p>
-                    <nav className="flex gap-4 text-sm">
-                        <a href="#" className="transition-colors hover:text-primary">Privacy Policy</a>
-                        <a href="#" className="transition-colors hover:text-primary">Terms of Service</a>
-                        <a href="#" className="transition-colors hover:text-primary">Cookie Settings</a>
+                    <nav className="legal-links" aria-label="Site information">
+                        <Link to="/impressum/">Impressum</Link>
+                        <Link to="/privacy/">Privacy Policy</Link>
+                        <Link to="/terms/">Terms of Use</Link>
+                        <Link to="/cookies/">Cookie Settings</Link>
                     </nav>
                 </div>
             </div>

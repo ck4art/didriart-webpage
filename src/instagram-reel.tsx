@@ -1,3 +1,4 @@
+import { ExternalMedia } from "./preferences";
 import React, { useEffect, useRef, useState } from "react";
 
 export type Reel = { id: string; title: string; after: string; username?: string };
@@ -25,10 +26,12 @@ export function InstagramReel({ reel }: { reel: Reel }) {
 
     return (
         <figure>
+            <ExternalMedia provider="Instagram">
             <iframe ref={frame} title={`${reel.title} on Instagram`}
                 src={`${instagramOrigin}/reel/${reel.id}/embed/`}
                 loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen
                 referrerPolicy="strict-origin-when-cross-origin" style={{ height }} />
+            </ExternalMedia>
             <figcaption>
                 <a href={`${instagramOrigin}/${reel.username ?? "ck_4rt"}/reel/${reel.id}/`} target="_blank" rel="noreferrer">{reel.title}</a>{reel.after}
             </figcaption>

@@ -1,3 +1,7 @@
+import { Preferences } from "./preferences";
+import { SiteInfo, infoPaths } from "./site-info";
+import { canonicalPath, origin, pages } from "./pages";
+import { AiArtGallerySection } from "./ai-art-gallery";
 import { HeroLight, ArticleStudy, useStudy, reducedMotion } from "./studies/Studies";
 import { InstagramReel, type Reel } from "./instagram-reel";
 import { YouTubeVideo } from "./youtube-video";
@@ -8,7 +12,7 @@ import { diffusionContent } from "./diffusion-article";
 import { paidStories, SubscriptionOffer } from "./magazine";
 import { tasteContent, tasteHero } from "./beyond-average-taste";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { AiArtArticle } from "./ai-art-article";
 import { Footerdemo } from "../components/ui/footer-section";
 import { ImageAutoSlider } from "../components/ui/image-auto-slider";
@@ -58,21 +62,22 @@ const chongqingLocalsImage = chinaImage("locals1chongqing1");
 const chongqingPanoramaVideo = new URL("../images/China-Reise/ChongQingPanorma.mp4", import.meta.url).href;
 
 const portfolioCards = [
-    { title: "Speedpainting Videos", subtitle: "From recorded brushwork to AI-generated processes", image: speedpaintingImage, route: "/speedpainting" },
-    { title: "AI Art", subtitle: "A history of generative images, with selected studies", image: aiArtImage, route: "/ai-art" },
+    { title: "Speedpainting Videos", subtitle: "Studio recordings and reconstructed portraits", image: speedpaintingImage, route: "/gallery/speedpainting" },
+    { title: "AI Art", subtitle: "Selected portraits, landscapes and visual studies", image: aiArtImage, route: "/gallery/ai-art" },
     { title: "Drone Videos", subtitle: "Art of the landscape", image: droneCover, route: "/drone-videos" }
 ];
 
-type BlogPost = { title: string; category: string; image: string; route: string; meta?: string };
+type BlogPost = { title: string; category: string; image: string; route: string; meta?: string; premium?: boolean };
 
 const blogPosts = (language: Language): BlogPost[] => [
-    { title: "AI Art", category: "A history of generative image generation", image: aiArtImage, route: "/ai-art", meta: "August 24, 2022 · Expanded December 10, 2026" },
-    { title: "Speedpainting Videos", category: "From YouTube to Paints-UNDO", image: speedpaintingImage, route: "/speedpainting", meta: "March 4, 2025" },
+    { title: "A history of AI art", category: "Generative art", image: aiArtImage, route: "/ai-art", meta: "August 24, 2022 · Expanded December 10, 2026" },
+    { title: "From YouTube to Paints-UNDO", category: "Speedpainting", image: speedpaintingImage, route: "/speedpainting", meta: "March 4, 2025" },
     ...paidStories.map(story => ({
         title: story[language].title,
         category: story[language].category,
         image: story.cover,
         route: "/" + story.slug,
+        premium: true,
         meta: story[language].date
     })),
     { title: "Beyond Average Taste", category: "AI, aesthetics & creative control", image: tasteHero, route: "/beyond-average-taste", meta: "July 21, 2026" },
@@ -130,18 +135,8 @@ function scrollToPageTop() {
     document.body.scrollTop = 0;
 }
 
-function forceScrollToPageTop() {
-    scrollToPageTop();
-    window.requestAnimationFrame(() => {
-        scrollToPageTop();
-        window.requestAnimationFrame(scrollToPageTop);
-    });
-    window.setTimeout(scrollToPageTop, 100);
-    window.setTimeout(scrollToPageTop, 300);
-}
-
 function AnimatedHeroWordmark({ enabled }: { enabled: boolean }) {
-    const sourcePieces = [
+    const sourcePieces: ReadonlyArray<{id: string; text: string; targetId?: string; drift: number; opacity: number; scale: number; art?: boolean}> = [
         { id: "d1", text: "d", targetId: "d1", drift: 0, opacity: 1, scale: 1 },
         { id: "i1", text: "i", targetId: "i1", drift: 0, opacity: 1, scale: 1 },
         { id: "ss", text: "sscipative ", drift: 50, opacity: 0, scale: 0.1 },
@@ -268,40 +263,43 @@ function AnimatedHeroWordmark({ enabled }: { enabled: boolean }) {
     );
 }
 
-function ScrollManager() {
+function PageEffects({ language }: { language: Language }) {
     const location = useLocation();
-
-    useEffect(() => {
-        if ("scrollRestoration" in window.history) {
-            window.history.scrollRestoration = "manual";
+    const path = canonicalPath(location.pathname);
+    useLayoutEffect(() => {
+        const page = pages[path];
+        const story = paidStories.find(item => "/" + item.slug + "/" === path);
+        const title = story?.[language].title ?? page?.title ?? "Page not found";
+        const description = story?.[language].deck ?? page?.description ?? "";
+        document.documentElement.lang = path.startsWith("/de/") ? "de" : language === "ch" && (story || path === "/") ? "zh-Hans" : "en";
+        document.title = title + " | didri.art";
+        function tag(selector: string, type: "meta" | "link", attributes: Record<string, string>) {
+            const node = document.head.querySelector(selector) ?? document.createElement(type);
+            for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+            if (!node.isConnected) document.head.appendChild(node);
         }
-    }, []);
+        tag('meta[name="description"]', "meta", { name: "description", content: description });
+        tag('link[rel="canonical"]', "link", { rel: "canonical", href: origin + path });
+        for (const [property, content] of Object.entries({ "og:title": document.title, "og:description": description, "og:url": origin + path })) {
+            tag('meta[property="' + property + '"]', "meta", { property, content });
+        }
+        document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach(node => node.remove());
+        const travelPath = path.replace(/^\/de\//, "/");
+        if (travelPath.startsWith("/travel") && page) {
+            for (const lang of ["en", "de"]) {
+                const href = origin + (lang === "de" ? "/de" : "") + travelPath;
+                tag('link[hreflang="' + lang + '"]', "link", { rel: "alternate", hreflang: lang, href });
+            }
+        }
+        if (page) document.head.querySelector('meta[name="robots"]')?.remove();
+        else tag('meta[name="robots"]', "meta", { name: "robots", content: "noindex" });
+    }, [path, language]);
 
     useLayoutEffect(() => {
-        scrollToPageTop();
-
-        const frame = window.requestAnimationFrame(() => {
-            scrollToPageTop();
-        });
-
-        return () => window.cancelAnimationFrame(frame);
-    }, [location.pathname, location.search, location.hash, location.key]);
-
-    useEffect(() => {
-        scrollToPageTop();
-
-        const frame = window.requestAnimationFrame(() => {
-            scrollToPageTop();
-            window.requestAnimationFrame(scrollToPageTop);
-        });
-        const timeout = window.setTimeout(scrollToPageTop, 150);
-
-        return () => {
-            window.cancelAnimationFrame(frame);
-            window.clearTimeout(timeout);
-        };
-    }, [location.pathname, location.search, location.hash, location.key]);
-
+        const target = location.state?.scrollTo || location.hash.slice(1);
+        if (target) document.getElementById(target)?.scrollIntoView({ block: "start" });
+        else scrollToPageTop();
+    }, [location]);
     return null;
 }
 
@@ -311,26 +309,15 @@ function SiteNav({ language, setLanguage }: { language: Language; setLanguage: (
     const copy = translations[language];
 
     const goToSection = (sectionId: string) => {
-        if (location.pathname !== "/") {
+        if (location.pathname !== "/" && sectionId !== "contact") {
             navigate("/", { state: { scrollTo: sectionId } });
             return;
         }
         document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
 
-    useEffect(() => {
-        const state = window.history.state?.usr as { scrollTo?: string } | undefined;
-        if (location.pathname === "/" && state?.scrollTo) {
-            const timer = window.setTimeout(() => {
-                document.getElementById(state.scrollTo!)?.scrollIntoView({ behavior: "smooth", block: "start" });
-            }, 60);
-            return () => window.clearTimeout(timer);
-        }
-        return undefined;
-    }, [location]);
-
     return (
-        <header className="site-nav">
+        <header className="site-nav" lang={language === "ch" ? "zh-Hans" : "en"}>
             <div className="site-nav-inner">
                 <button type="button" className="brand brand-button" onClick={() => goToSection("hero")}>didri.art</button>
                 <nav className="nav-links">
@@ -385,7 +372,6 @@ function HomePage({
     setIsDarkMode: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
     const copy = translations[language];
-    const navigate = useNavigate();
     const light = useStudy("licht");
     const [heroMotionEnabled, setHeroMotionEnabled] = useState(() => !reducedMotion());
     const heroVideoRef = useRef<HTMLVideoElement>(null);
@@ -453,7 +439,7 @@ function HomePage({
                 </div>
                 <div className="hero-copy container">
                     {!light.active && <AnimatedHeroWordmark enabled={heroMotionEnabled} />}
-                    <p className="hero-subtitle">I&apos;m Christoph, a biomedical data scientist and artist.</p>
+                    <p className="hero-subtitle">{language === "ch" ? "我是 Christoph，一名生物医学数据科学家和艺术家。" : "I’m Christoph, a biomedical data scientist and artist."}</p>
                 </div>
             </section>
 
@@ -461,7 +447,7 @@ function HomePage({
                 <div className="container">
                     <div className="row align-items-center g-4">
                         <div className="col-lg-6">
-                            <h2>{copy.aboutHeader}</h2>
+                            <h1 className="h2">{copy.aboutHeader}</h1>
                             <p>{copy.aboutTextOne}</p>
                             <p>{copy.aboutTextTwo}</p>
                             <p>{copy.aboutTextThree}</p>
@@ -475,11 +461,11 @@ function HomePage({
 
             <section className="content-section" id="portfolio">
                 <div className="container">
-                    <h2 className="section-title">Portfolio</h2>
+                    <h2 className="section-title">{copy.portfolio}</h2>
                     <div className="row g-4">
                         {portfolioCards.map((card) => (
                             <div className="col-lg-4 col-md-6" key={card.title}>
-                                <Link to={card.route} className="card-link">
+                                <Link to={canonicalPath(card.route)} className="card-link">
                                     <article className="showcase-card">
                                         <img src={card.image} alt={card.title} className="uniform-card-image" />
                                         <div className="showcase-card-body">
@@ -498,23 +484,16 @@ function HomePage({
 
             <section className="content-section" id="news">
                 <div className="container">
-                    <h2 className="section-title">Blog posts</h2>
+                    <h2 className="section-title">{copy.blogPost}</h2>
                     <div className="row g-4">
                         {blogPosts(language).map((post) => (
                             <div className="col-lg-6" key={post.title}>
-                                <Link
-                                    to={post.route}
-                                    className="card-link"
-                                    onClick={(event) => {
-                                        event.preventDefault();
-                                        navigate(post.route);
-                                        forceScrollToPageTop();
-                                    }}
-                                >
+                                <Link to={canonicalPath(post.route)} className="card-link">
                                     <article className="showcase-card">
                                         <img src={post.image} alt={post.title} className="uniform-card-image" />
                                         <div className="post-category">{post.category}</div>
                                         <div className="showcase-card-body">
+                                            {post.premium && <span className="premium-label">{language === "ch" ? "付费文章 · 免费试读" : "Premium · Free preview"}</span>}
                                             <h3>{post.title}</h3>
                                             {post.meta ? <p>{post.meta}</p> : null}
                                         </div>
@@ -655,6 +634,62 @@ function ArticleEmbedLink({
 }
 
 const chinaTravelPart1Content: ArticleContentBlock[] = [
+    "I travelled through China from 25 September to 7 October 2024. The idea was simple. I’d fly via Beijing to Qingdao to visit a friend for ten days. The preparations were surprisingly straightforward. At the time, German citizens could visit for up to 15 calendar days without a visa under certain conditions. I made sure my passport was valid for another six months. Check the current entry requirements before planning your own trip.",
+    "The rest was fairly simple too. At the time, one euro bought about 7.4 renminbi. Having some cash was useful, but most payments went through Alipay or WeChat Pay. Credit cards were much less common than in Europe. It helped to get familiar with those apps before travelling. I also prepared a VPN before leaving, as services such as Google, WhatsApp, Instagram and YouTube were difficult to access. WeChat was essential for staying in touch and for many everyday tasks.",
+    "Even the approach to the airport was fascinating. From the air, the architecture and urban planning looked different from what I knew in many Western cities. Everything seemed bigger, denser and more deliberately planned. I also noticed the sheer number of wind turbines. They challenged the image of China as a place defined by pollution that I had so often encountered back home.",
+    {
+        type: "image-grid",
+        images: [
+            { src: chinaAnflugImage, alt: "Dense urban development seen from the plane on approach to China", caption: "The scale and patterns of the city from above." },
+            { src: chinaWindImage, alt: "Wind turbines seen from the plane", caption: "A view that challenged some familiar stereotypes." }
+        ]
+    },
+    "It was late in the evening when I reached my accommodation in Qingdao. Before I could recover from the flight, my friend and I headed straight to a birthday party. I badly needed sleep afterwards, but it was hard to imagine a more immediate welcome.",
+    "We spent the next two days exploring Qingdao on foot, stopping at cafés and taking in the coast and the skyline. It’s a busy, modern city with visible traces of its history as a German colony during the German Empire. You can see them in the churches, some of the buildings and the city’s famous beer culture. That mix of Chinese city life and European influences made Qingdao memorable for me.",
+    { type: "image", src: qingdaoCafeImage, alt: "A café in Qingdao", caption: "A glimpse of everyday life in a coastal city with traces of European influence." },
+    "My favourite sight was the skyline from the beach in the evening. When the façades of the high-rises lit up together, the scene felt almost surreal, somewhere between science fiction and cyberpunk. I met a drone pilot from Beijing who was filming a sunset time-lapse with two DJI drones. We flew together for a while. I learned how important it is to check the local rules and find out exactly where you can fly.",
+    { type: "image", src: qingdaoSkylineImage, alt: "Qingdao skyline at night", caption: "The evening skyline seen from the beach." },
+    "People struck me as remarkably courteous and respectful during those first days. Translation apps made it easier to get around even where few people spoke English. I was still glad to know a few everyday phrases."
+];
+
+const chinaTravelPart2Content: ArticleContentBlock[] = [
+    "On the third day we flew to Zhangjiajie to spend a few days in the National Forest Park and on Tianmen Mountain. The pace felt different from Qingdao almost immediately. There was less of the big city about it, and I noticed more of the rhythms of local life. The region was popular with Chinese holidaymakers too. With Golden Week approaching, we had to plan around the busiest days.",
+    "We stopped for lunch at a place that reminded me of a workers’ canteen. The food was simple, quick and cost the equivalent of one or two euros. I loved moments like that. They gave me a better sense of daily life than many carefully arranged tourist stops.",
+    { type: "image", src: zhangjiajieFoodImage, alt: "A simple lunch in Zhangjiajie", caption: "A quick, inexpensive lunch on the way to the park." },
+    "Getting to our accommodation took several changes and a cable car ride. We were staying inside the park, which gave us a real advantage. We could avoid much of the morning rush and start the day at our own pace. In a place this popular, that made a huge difference.",
+    "We met an international group of students from near Shanghai who were travelling during their semester break. We joined them for the next two days. Alongside the scenery, I especially remember our conversations about daily life, university and travel in China.",
+    "Of course we went to see the rock formations often associated with Avatar Mountain. Even after seeing them in photographs, I was surprised by how the steep sandstone pillars seemed to float in the air. Filming them with my drone was one of the highlights of the trip.",
+    {
+        type: "embed-link",
+        href: "https://www.instagram.com/p/DAzaxL0IDNG/",
+        label: "Watch the drone clip on Instagram",
+        image: zhangjiajieParkImage,
+        title: "Famous Avatar Mountain drone clip",
+        description: "Open the Instagram video in a new tab."
+    },
+    { type: "image", src: zhangjiajieWunschImage, alt: "Wish ribbons in Zhangjiajie National Forest Park", caption: "Ribbons along a path through the national park." },
+    "The following day we headed to Tianmen Mountain. The views were extraordinary even though the weather was far from perfect. At times the fog made the landscape feel almost unreal. It’s hard to capture that sense of scale in photographs.",
+    "Travelling through China made me appreciate the organisation behind the transport network. Public transport was usually inexpensive and efficient, particularly in the cities. For longer journeys, domestic flights and high-speed trains were practical options. Even the more conventional train we took later worked well. Having an address or key details written in Chinese often helped where English wasn’t widely spoken."
+];
+
+const chinaTravelPart3Content: ArticleContentBlock[] = [
+    "After a few days in Zhangjiajie we set off for Chongqing in the afternoon, this time on a sleeper train. It was an ordinary train with families, commuters and other travellers sharing the journey. Watching people come and go gave me a sense of the size of the country and how much people travel within it.",
+    { type: "image", src: chongqingTrainImage, alt: "Train to Chongqing", caption: "On the way to Chongqing by sleeper train." },
+    "We went straight out for hot pot when we arrived that evening. Chongqing is famous for a particularly spicy version. Sitting around the pot, I understood how central food is to spending time together. The range of dishes was enormous, and the flavours were sometimes quite different from what I’d encountered in Europe. I learned to ask about the heat before ordering.",
+    { type: "image", src: chongqingFoodImage, alt: "A snack in Chongqing", caption: "Sharing a meal in Chongqing." },
+    "Architecturally, Chongqing was probably the most fascinating place I visited. Roads, stairs, bridges and high-rises overlap on the steep hillsides. At one spot I recognised from social media, I thought I was standing at street level. A few steps towards the edge revealed dozens of floors below me. That shift in perspective made the whole city feel improbable.",
+    { type: "video", src: chongqingPanoramaVideo, label: "Panorama view over Chongqing." },
+    { type: "image", src: chongqingBridgeImage, alt: "Bridge and intersecting levels of Chongqing", caption: "Bridges and streets overlap at different heights." },
+    "Alongside hot pot we tried plenty of street food, which I remember fondly. A group of local computer science students also approached us for an interview as part of a survey of visitors.",
+    { type: "image", src: chongqingLocalsImage, alt: "Meeting people in Chongqing", caption: "Conversations with people we met in Chongqing." },
+    "One highlight was a café and restaurant on the edge of the city with a breathtaking view across the metropolis. Its scale was hard to take in. As the holiday period began, the crowds became so dense in places that we could barely move. I found it overwhelming at times.",
+    { type: "image", src: chongqingRiverImage, alt: "Chongqing and the river seen from above", caption: "The river reveals the scale of the city and the shape of the hills." },
+    "Overall, I felt very safe travelling in China. I stayed alert in big cities, but I felt less on edge than in some European cities. I was also aware that certain rules were taken more seriously than I was used to, and that political and social sensitivities called for respect. People generally treated one another courteously.",
+    "After three days in Chongqing we flew back to Qingdao. I spent the last few days at a slower pace before returning to Germany via Beijing. What stayed with me was how different the three stops had been. Qingdao gave us a modern coastal city, Zhangjiajie an extraordinary landscape, and Chongqing an almost overwhelming concentration of urban life.",
+    "The scale, speed and density of those cities made me think about how rapidly China had changed over the previous two decades. Industrialisation, investment in infrastructure, exports, urbanisation and long-term economic planning can sound abstract. On this trip I could see their effects in transport, digital payments and the way cities were growing. Whether China will eventually overtake the United States as the leading global power is an open question. That’s a subject for another chapter."
+];
+
+const deTravelPart1Content: ArticleContentBlock[] = [
     "Vom 25. September bis 7. Oktober 2024 war ich in China unterwegs. Der ursprüngliche Anlass der Reise war eigentlich ganz einfach: Ich bin über Peking nach Qingdao geflogen, um dort einen Freund für zehn Tage zu besuchen. Schon die Vorbereitung war überraschend unkompliziert. Für deutsche Staatsangehörige war damals bei einem Aufenthalt von bis zu 15 Kalendertagen unter bestimmten Bedingungen keine klassische Visumsbeantragung nötig. Trotzdem sollte man so etwas immer vorab noch einmal prüfen. Wichtig war vor allem, dass der Reisepass noch mindestens sechs Monate gültig ist.",
     "Auch sonst war die Vorbereitung überschaubar. Die Landeswährung ist der Renminbi (RMB), und umgerechnet entsprach 1 Euro zu der Zeit etwa 7,4 RMB. Bargeld dabeizuhaben ist zwar nicht verkehrt, aber in der Praxis läuft in China fast alles digital. Bezahlt wird vielerorts über Alipay oder WeChat Pay, während klassische Kreditkarten deutlich weniger verbreitet sind als man es aus Europa kennt. Gerade als Reisender lohnt es sich deshalb, sich vorab mit den digitalen Zahlungsmöglichkeiten zu beschäftigen. Ebenfalls sinnvoll: ein VPN vor der Reise installieren, da viele westliche Dienste wie Google, WhatsApp, Instagram oder YouTube in China nicht ohne Weiteres funktionieren. Für Kommunikation und viele Alltagsfunktionen ist WeChat dort ohnehin fast unverzichtbar.",
     "Schon der Anflug war spannend. Was mir direkt auffiel, war die ganz andere Art von Architektur und Stadtplanung. Vieles wirkte großflächiger, dichter und gleichzeitig stärker durchgeplant, als ich es aus vielen westlichen Städten kenne. Außerdem sind mir die vielen Windräder aufgefallen - ein Bild, das so gar nicht zu dem im Westen oft verbreiteten Klischee vom ausschließlich schmutzigen China passen wollte.",
@@ -673,7 +708,7 @@ const chinaTravelPart1Content: ArticleContentBlock[] = [
     "Was mir in diesen ersten Tagen ebenfalls positiv aufgefallen ist: Die Menschen habe ich insgesamt als sehr höflich und respektvoll erlebt. Auch wenn Englisch nicht überall verbreitet ist, funktioniert vieles mit Übersetzungs-Apps erstaunlich gut. Aber dennoch lohnt es sich ein paar Standardbegriffe parat zu haben."
 ];
 
-const chinaTravelPart2Content: ArticleContentBlock[] = [
+const deTravelPart2Content: ArticleContentBlock[] = [
     "Am dritten Tag ging es schon weiter: mit dem Flugzeug nach Zhangjiajie, wo wir die nächsten Tage im National Forest Park und am Tianmen Mountain verbringen wollten. Schon dort merkte man, dass sich die Atmosphäre deutlich von Qingdao unterschied. Alles wirkte weniger großstädtisch, bodenständiger und stärker vom Alltag der lokalen Bevölkerung geprägt. Gleichzeitig war die Region auch bei chinesischen Urlaubern sehr beliebt, und da die Golden Week kurz bevorstand, mussten wir schon ein wenig darauf achten, nicht mitten in die Hauptreisezeit hineinzurutschen.",
     "Unterwegs haben wir uns ein Mittagessen geholt, das fast wie aus einer Arbeiterkantine wirkte - einfach, schnell und für umgerechnet ein bis zwei Euro erstaunlich günstig. Solche Momente fand ich besonders spannend, weil man dabei einen viel direkteren Eindruck vom Alltag bekommt als in touristisch komplett durchinszenierten Orten.",
     { type: "image", src: zhangjiajieFoodImage, alt: "Einfaches Essen in Zhangjiajie", caption: "Ein schneller, günstiger und sehr direkter Eindruck vom Alltag vor Ort." },
@@ -683,23 +718,23 @@ const chinaTravelPart2Content: ArticleContentBlock[] = [
     {
         type: "embed-link",
         href: "https://www.instagram.com/p/DAzaxL0IDNG/",
-        label: "Watch the drone clip on Instagram",
+        label: "Drohnenvideo auf Instagram ansehen",
         image: zhangjiajieParkImage,
-        title: "Famous Avatar Mountain drone clip",
-        description: "Open the Instagram video in a new tab."
+        title: "Drohnenflug über den Avatar Mountain",
+        description: "Das Video öffnet sich in einem neuen Tab."
     },
     { type: "image", src: zhangjiajieWunschImage, alt: "Wunschbänder im Zhangjiajie National Forest Park", caption: "Zhangjiajie: Landschaft, Ritual und touristische Wege im Nationalpark." },
     "Am nächsten Tag ging es weiter zum Tianmen Mountain. Die Aussicht dort war extrem beeindruckend, auch wenn das Wetter leider nicht perfekt mitgespielt hat und zeitweise ziemlich viel Nebel hing. Trotzdem hatte der Ort gerade dadurch fast etwas Unwirkliches. China hat in solchen Landschaften eine Größe und Dramatik, die sich auf Fotos nur schwer vollständig einfangen lässt.",
     "Gerade auf Reisen durch China merkt man schnell, wie wichtig gute Organisation im Hintergrund ist. Der öffentliche Verkehr ist meist günstig und effizient, vor allem in Städten. Für längere Strecken sind Inlandsflüge und Schnellzüge oft die beste Wahl. Ich selbst bin zwar später nicht mit einem der ganz modernen Hochgeschwindigkeitszüge gefahren, aber selbst jenseits dieser Prestigeverbindungen funktioniert das Reisen erstaunlich gut. Man sollte nur wissen, dass Englisch nicht überall selbstverständlich ist. Eine Adresse oder wichtige Infos auf Chinesisch dabei zu haben, ist deshalb oft hilfreich."
 ];
 
-const chinaTravelPart3Content: ArticleContentBlock[] = [
+const deTravelPart3Content: ArticleContentBlock[] = [
     "Nach den Tagen in Zhangjiajie ging es am Nachmittag weiter zur nächsten Station: Chongqing. Dafür nahmen wir den Zug, diesmal mit Schlafabteilen. Es war nicht einer der ultramodernen Züge, für die China oft bekannt ist, aber gerade deshalb war die Fahrt interessant. Man bekommt viel mehr vom Reisealltag der Menschen mit, sieht Familien, Pendler, Gruppenreisende und bekommt ein Gespür dafür, wie groß und mobil das Land ist.",
     { type: "image", src: chongqingTrainImage, alt: "Zugfahrt nach Chongqing", caption: "Mit dem Zug weiter Richtung Chongqing." },
     "Als wir am Abend ankamen, gingen wir direkt essen - in Chongqing natürlich fast schon obligatorisch: Hot Pot. Die Stadt ist berühmt für ihre besonders scharfe Variante, und man merkt schnell, dass Essen hier nicht einfach nur Nahrungsaufnahme ist, sondern ein sozialer Mittelpunkt. Generell ist chinesisches Essen unglaublich vielfältig, aber eben nicht immer an westliche Geschmäcker angepasst. Gerade das macht den Reiz aus. Man sollte nur bei Schärfe lieber vorher einmal nachfragen.",
     { type: "image", src: chongqingFoodImage, alt: "Imbiss in Chongqing", caption: "Essen als sozialer Mittelpunkt in Chongqing." },
     "Chongqing selbst war für mich architektonisch wahrscheinlich der faszinierendste Ort der Reise. Die Stadt liegt in einer bergigen Landschaft, und genau das prägt auch ihre Bauweise. Es gibt Ebenen, Brücken, Hochhäuser, Straßen und Treppen, die sich auf eine Art überlagern, die man aus Europa so kaum kennt. Besonders bekannt ist ein Ort, den man auch oft in sozialen Medien sieht: Man meint zunächst, ebenerdig zu stehen, läuft dann aber bis an den Rand - und merkt plötzlich, dass es noch unzählige Stockwerke nach unten geht. Dieses Spiel mit Höhe, Perspektive und Dichte macht Chongqing fast unwirklich.",
-    { type: "video", src: chongqingPanoramaVideo, label: "Panorama view over Chongqing." },
+    { type: "video", src: chongqingPanoramaVideo, label: "Panoramablick auf Chongqing." },
     { type: "image", src: chongqingBridgeImage, alt: "Brücke und urbane Ebenen in Chongqing", caption: "Chongqing: Brücken, Ebenen und urbane Tiefe." },
     "Neben Hot Pot haben wir auch einiges an Streetfood probiert, was ich insgesamt positiv in Erinnerung habe. Spannend war auch, dass wir dort von lokalen Informatikstudierenden angesprochen und interviewt wurden, die Touristen befragten.",
     { type: "image", src: chongqingLocalsImage, alt: "Lokale Begegnung in Chongqing", caption: "Begegnungen und Gespräche in Chongqing." },
@@ -737,29 +772,21 @@ function TextArticlePage({
     isDarkMode: boolean;
     setIsDarkMode: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
-    const navigate = useNavigate();
-    const { pathname } = useLocation();
-    const study = pathname === "/travel" ? "atlas" : pathname === "/diffusion" ? "muster" : null;
-
-    useLayoutEffect(() => {
-        scrollToPageTop();
-    }, [title]);
-
-    useEffect(() => {
-        const frame = window.requestAnimationFrame(scrollToPageTop);
-        const timeout = window.setTimeout(scrollToPageTop, 150);
-
-        return () => {
-            window.cancelAnimationFrame(frame);
-            window.clearTimeout(timeout);
-        };
-    }, [title]);
+    const pathname = canonicalPath(useLocation().pathname);
+    const german = pathname.startsWith("/de/");
+    const travel = pathname.startsWith("/travel") || german;
+    const study = pathname === "/travel/" ? "atlas" : pathname === "/diffusion/" ? "muster" : null;
 
     return (
         <Layout language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode}>
             <ArticleHero title={title} image={image} dateLabel={dateLabel} className={heroClassName} />
             <section className="content-section">
                 <div className="container article-container">
+                    {language === "ch" && !subscriptionSlug && !german && <p lang="zh-Hans">本文为英文原文。</p>}
+                    {travel && <p className="travel-language"><Link to={german ? pathname.slice(3) : "/de" + pathname} lang={german ? "en" : "de"}>
+                        {german ? "Read in English" : "Deutsches Original lesen"}
+                    </Link></p>}
+                    {subscriptionSlug === "reading-a-generated-image" && <figure className="preview-study"><img src={image} alt={language === "ch" ? "宇航员骑着马，背景是月球" : "An astronaut on horseback, with the moon behind them and the horse’s shadow in the foreground"} /></figure>}
                     {(content ?? paragraphs).map((block, index) => {
                         if (typeof block === "string") {
                             if (index === 0 && study) {
@@ -847,15 +874,8 @@ function TextArticlePage({
             {next ? (
                 <section className="content-section pt-0">
                     <div className="container next-link-block">
-                        <span>Next article</span>
-                        <NavLink
-                            to={next.route}
-                            onClick={(event) => {
-                                event.preventDefault();
-                                navigate(next.route);
-                                forceScrollToPageTop();
-                            }}
-                        >
+                        <span>{german ? "Nächster Artikel" : language === "ch" ? "下一篇" : "Next article"}</span>
+                        <NavLink to={canonicalPath(next.route)}>
                             {next.label}
                         </NavLink>
                     </div>
@@ -899,6 +919,7 @@ function AiArtPage({
             <ArticleHero title="AI Art" image={aiArtImage} dateLabel="August 24, 2022 · Expanded December 10, 2026" />
             <section className="content-section">
                 <div className="container article-container wide">
+                    {language === "ch" && <p lang="zh-Hans">本文为英文原文。</p>}
                     <AiArtArticle>
                         <h3>Moving-image studies</h3>
                         <VideoBlock src={diffusionVideo} label="A diffusion study from this site's video archive: transformation, texture and temporal flow." />
@@ -924,8 +945,29 @@ function AppRoutes({
 }) {
     return (
         <>
-            <ScrollManager />
+            <PageEffects language={language} />
             <Routes>
+                {infoPaths.map(path => <Route key={path} path={path} element={
+                    <Layout {...{ language, setLanguage, isDarkMode, setIsDarkMode }}><SiteInfo path={path} /></Layout>
+                } />)}
+                <Route path="/gallery/ai-art" element={
+                    <Layout {...{ language, setLanguage, isDarkMode, setIsDarkMode }}>
+                        <main className="container content-section article-container wide site-info">
+                            <h1>AI art gallery</h1>
+                            <AiArtGallerySection />
+                            <VideoBlock src={goldStudy} poster={goldPoster} label="Gold and Red-Orange · 24 seconds" />
+                            <Link to="/ai-art/">Read the history of AI art →</Link>
+                        </main>
+                    </Layout>
+                } />
+                <Route path="/gallery/speedpainting" element={
+                    <TextArticlePage {...{ language, setLanguage, isDarkMode, setIsDarkMode }}
+                        title="Speedpainting gallery" image={speedpaintingImage} heroClassName="speedpainting-hero"
+                        dateLabel="Studio recordings and Paints-UNDO experiments" paragraphs={[]}
+                        content={speedpaintingContent.filter(block => typeof block !== "string" &&
+                            (block.type === "video" || (block.type === "youtube" && block.caption.startsWith("My Photoshop"))))}
+                        next={{ label: "From YouTube to Paints-UNDO", route: "/speedpainting" }} />
+                } />
                 {paidStories.map(story => (
                     <Route key={story.slug} path={"/" + story.slug} element={
                         <TextArticlePage {...{ language, setLanguage, isDarkMode, setIsDarkMode }}
@@ -935,9 +977,9 @@ function AppRoutes({
                     } />
                 ))}
                 {paidStories.map(story => (
-                    <Route key={story.slug} path={"/magazine/" + story.slug} element={<Navigate replace to={"/" + story.slug} />} />
+                    <Route key={story.slug} path={"/magazine/" + story.slug} element={<Navigate replace to={"/" + story.slug + "/"} />} />
                 ))}
-                <Route path="/magazine/:slug" element={<Layout {...{ language, setLanguage, isDarkMode, setIsDarkMode }}>
+                <Route path="*" element={<Layout {...{ language, setLanguage, isDarkMode, setIsDarkMode }}>
                     <main className="container content-section"><h1>{language === "ch" ? "未找到文章" : "Article not found"}</h1>
                         <Link to="/">{language === "ch" ? "返回首页" : "Back to didri.art"}</Link></main>
                 </Layout>} />
@@ -946,9 +988,12 @@ function AppRoutes({
                 <Route path="/ai-art" element={<AiArtPage language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />} />
                 <Route path="/drone-videos" element={<TextArticlePage title="Drone Videos" image={droneCover} dateLabel="Aerial photography · Field notes" paragraphs={[]} content={droneContent} language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />} />
                 <Route path="/diffusion" element={<TextArticlePage language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} title="How Systems Evolve: A Dive into Diffusion Processes" image={diffusionImage} paragraphs={[]} content={diffusionContent} next={{ label: "Traveling through China: Experiences Part 1", route: "/travel" }} />} />
-                <Route path="/travel" element={<TextArticlePage language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} title="Traveling through China: Experiences Part 1" image={travelImage} dateLabel="September 25 - October 7, 2024" paragraphs={[]} content={chinaTravelPart1Content} next={{ label: "Traveling through China: Experiences Part 2", route: "/travel-part-2" }} />} />
-                <Route path="/travel-part-2" element={<TextArticlePage language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} title="Traveling through China: Experiences Part 2" image={zhangjiajieParkImage} dateLabel="Zhangjiajie, 2024" paragraphs={[]} content={chinaTravelPart2Content} next={{ label: "Traveling through China: Experiences Part 3", route: "/travel-part-3" }} />} />
-                <Route path="/travel-part-3" element={<TextArticlePage language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} title="Traveling through China: Experiences Part 3" image={chongqingRiverImage} dateLabel="Chongqing, 2024" paragraphs={[]} content={chinaTravelPart3Content} next={{ label: "traditional art vs AI art", route: "/traditional-art-vs-ai-art" }} />} />
+                <Route path="/de/travel" element={<TextArticlePage language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} title="Unterwegs in China · Qingdao" image={travelImage} dateLabel="25. September bis 7. Oktober 2024" paragraphs={[]} content={deTravelPart1Content} next={{ label: "Unterwegs in China · Zhangjiajie", route: "/de/travel-part-2" }} />} />
+                <Route path="/de/travel-part-2" element={<TextArticlePage language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} title="Unterwegs in China · Zhangjiajie" image={zhangjiajieParkImage} dateLabel="Zhangjiajie, 2024" paragraphs={[]} content={deTravelPart2Content} next={{ label: "Unterwegs in China · Chongqing", route: "/de/travel-part-3" }} />} />
+                <Route path="/de/travel-part-3" element={<TextArticlePage language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} title="Unterwegs in China · Chongqing" image={chongqingRiverImage} dateLabel="Chongqing, 2024" paragraphs={[]} content={deTravelPart3Content} next={{ label: "Traditionelle Kunst und KI-Kunst (Englisch)", route: "/traditional-art-vs-ai-art" }} />} />
+                <Route path="/travel" element={<TextArticlePage language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} title="Travelling through China · Qingdao" image={travelImage} dateLabel="September 25 - October 7, 2024" paragraphs={[]} content={chinaTravelPart1Content} next={{ label: "Traveling through China: Experiences Part 2", route: "/travel-part-2" }} />} />
+                <Route path="/travel-part-2" element={<TextArticlePage language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} title="Travelling through China · Zhangjiajie" image={zhangjiajieParkImage} dateLabel="Zhangjiajie, 2024" paragraphs={[]} content={chinaTravelPart2Content} next={{ label: "Traveling through China: Experiences Part 3", route: "/travel-part-3" }} />} />
+                <Route path="/travel-part-3" element={<TextArticlePage language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} title="Travelling through China · Chongqing" image={chongqingRiverImage} dateLabel="Chongqing, 2024" paragraphs={[]} content={chinaTravelPart3Content} next={{ label: "traditional art vs AI art", route: "/traditional-art-vs-ai-art" }} />} />
                 <Route path="/beyond-average-taste" element={<TextArticlePage language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} title="Beyond Average Taste" image={tasteHero} dateLabel="July 21, 2026 · AI, aesthetics & creative control" paragraphs={[]} content={tasteContent} next={{ label: "traditional art vs AI art", route: "/traditional-art-vs-ai-art" }} />} />
                 <Route path="/traditional-art-vs-ai-art" element={<TextArticlePage language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} title="traditional art vs AI art" image={traditionalImage} paragraphs={["Traditional art and AI art are often framed as opposites, but the more useful comparison is between their constraints. Traditional media resist through the hand, the surface, and the material. AI systems relocate that resistance into prompting, curation, iteration, and post-processing.", "That means both can contain real authorship, but it becomes visible in different places. In one medium, labor is embedded in the stroke and the irreversible mark. In the other, it can be embedded in selection, sequencing, and refinement across generations.", "The argument is not that the media are identical. It is that legitimacy depends less on the tool itself and more on what kind of visual thinking, decision making, and responsibility the work actually shows."]} next={{ label: "FLUX.2 [klein] Tutorial", route: "/flux-2-klein-tutorial" }} />} />
                 <Route path="/flux-2-klein-tutorial" element={<TextArticlePage language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} title="FLUX.2 [klein] Tutorial" image={fluxImage} dateLabel="January 2026" paragraphs={["This tutorial page is meant to document a repeatable setup for FLUX.2 [klein]: start with a narrow prompt target, stabilize composition early, and refine by selective reruns instead of endlessly appending descriptors.", "A practical workflow usually begins with a small number of strong visual anchors and a clear decision about what should remain stable between generations. Once the model begins producing useful structure, iteration becomes more about editing direction than about adding more words.", "The page can function as a living tutorial log: prompt fragments, settings, failed attempts, and the final images that emerge from the process."]} next={{ label: "Personalens", route: "/personalens" }} />} />
@@ -960,19 +1005,20 @@ function AppRoutes({
 
 export default function App() {
     const [language, setLanguage] = useState<Language>(() => {
-        const savedLanguage = localStorage.getItem("language");
-        return savedLanguage === "ch" ? "ch" : "en";
+        try { return localStorage.getItem("language") === "ch" ? "ch" : "en"; } catch { return "en"; }
     });
-    const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem("theme") === "dark");
-
+    const [isDarkMode, setIsDarkMode] = useState(() => {
+        try { return localStorage.getItem("theme") === "dark"; } catch { return false; }
+    });
     useEffect(() => {
-        localStorage.setItem("language", language);
-    }, [language]);
-
-    useEffect(() => {
-        localStorage.setItem("theme", isDarkMode ? "dark" : "light");
         document.documentElement.classList.toggle("dark", isDarkMode);
-    }, [isDarkMode]);
+        try {
+            if (language === "en") localStorage.removeItem("language");
+            else localStorage.setItem("language", language);
+            if (isDarkMode) localStorage.setItem("theme", "dark");
+            else localStorage.removeItem("theme");
+        } catch { /* Continue without persistent storage. */ }
+    }, [language, isDarkMode]);
 
-    return <HashRouter><AppRoutes language={language} setLanguage={setLanguage} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} /></HashRouter>;
+    return <Preferences><AppRoutes {...{ language, setLanguage, isDarkMode, setIsDarkMode }} /></Preferences>;
 }
